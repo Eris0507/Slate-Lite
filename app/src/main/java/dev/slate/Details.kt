@@ -65,11 +65,16 @@ import androidx.compose.ui.unit.*
         val records by m.library.records.collectAsState()
         val at=records?.firstOrNull{it.shelf==Shelf.HISTORY && it.film.id==id}?.resume(System.currentTimeMillis())?:0L
         val landscape=!portraitWindow()
-        var full by rememberSaveable(id,landscape){mutableStateOf(started && landscape)}
+        var manual by rememberSaveable(id){mutableStateOf(false)}
+        var dismissed by rememberSaveable(id,landscape){mutableStateOf(false)}
+        val full=showFullscreen(manual,landscape,dismissed)
         val playing=started && d.stream.isNotBlank()
         FilmLayout(m,d,playing && full,open,back,follow,refresh){
             if(playing){
-                VideoContent(m,id,start,p,back,d,refresh,full){full=it}
+                VideoContent(m,id,start,p,back,d,refresh,full,manual){ expand ->
+                    manual=expand
+                    dismissed=!expand
+                }
             }else{
                 val available=d.stream.isNotBlank()
                 val begin:()->Unit={start=at;started=true}

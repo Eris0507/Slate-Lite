@@ -70,16 +70,21 @@ fun ExoPlayer.heightLimit(height:Int){
 }
 @Composable fun PlayerScreen(m:Model,id:String,start:Long,p:Prefs,back:()->Unit,open:(Film)->Unit,follow:(FilmLink)->Unit){
     val landscape=!portraitWindow()
-    var full by rememberSaveable(id,landscape){mutableStateOf(landscape)}
+    var manual by rememberSaveable(id){mutableStateOf(false)}
+    var dismissed by rememberSaveable(id,landscape){mutableStateOf(false)}
+    val full=showFullscreen(manual,landscape,dismissed)
     Load(m,id,back){d,refresh->
         FilmLayout(m,d,full && d.stream.isNotBlank(),open,back,follow,refresh){
-            if(d.stream.isNotBlank()) VideoContent(m,id,start,p,back,d,refresh,full){full=it}
+            if(d.stream.isNotBlank()) VideoContent(m,id,start,p,back,d,refresh,full,manual){ expand ->
+                    manual=expand
+                    dismissed=!expand
+                }
             else Cover(m,d.film,fill=true)
         }
     }
 }
 
-@Composable fun VideoContent(m:Model,id:String,start:Long,p:Prefs,back:()->Unit,d:Detail,refresh:()->Unit,full:Boolean,setFull:(Boolean)->Unit){
+@Composable fun VideoContent(m:Model,id:String,start:Long,p:Prefs,back:()->Unit,d:Detail,refresh:()->Unit,full:Boolean,manual:Boolean,setFull:(Boolean)->Unit){
     var pos by rememberSaveable(id){mutableLongStateOf(start)}
     var play by rememberSaveable(id){mutableStateOf(true)}
     var locked by rememberSaveable {mutableStateOf(false)}
@@ -91,7 +96,7 @@ fun ExoPlayer.heightLimit(height:Int){
         val original=a.window.attributes.screenBrightness
         onDispose {a.window.attributes=a.window.attributes.apply{screenBrightness=original}}
     }
-    BackHandler(full){setFull(false)}
+    BackHandler(full || locked){if(locked) locked=false else setFull(false)}
     DisposableEffect(view){
         val ctrl=WindowCompat.getInsetsController(a.window,view)
         ctrl.systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -102,9 +107,13 @@ fun ExoPlayer.heightLimit(height:Int){
         val ctrl=WindowCompat.getInsetsController(a.window,view)
         if(full)ctrl.hide(WindowInsetsCompat.Type.systemBars()) else ctrl.show(WindowInsetsCompat.Type.systemBars())
     }
-    DisposableEffect(locked){
-        if(locked) a.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LOCKED
-        onDispose { if(locked) a.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    val originalOrientation=remember(a){a.requestedOrientation}
+    DisposableEffect(a){
+        onDispose { if(a.requestedOrientation!=originalOrientation) a.requestedOrientation=originalOrientation }
+    }
+    LaunchedEffect(a,locked,manual){
+        val target=playbackOrientation(locked,manual,originalOrientation)
+        if(a.requestedOrientation!=target) a.requestedOrientation=target
     }
         key(d){
         val meter=remember { MediaRate() }
@@ -301,7 +310,7 @@ fun ExoPlayer.heightLimit(height:Int){
                     player.setVideoSurfaceView(surface)
                 }},
                     modifier=frame.then(if(g.zoom)Modifier.graphicsLayer(scaleX=zoom,scaleY=zoom) else Modifier),onReset=null,onRelease={it.keepScreenOn=false;it.visibility=android.view.View.INVISIBLE},update={it.keepScreenOn=play})
-                val short=maxHeight<245.dp
+                val short=maxHeight<268.dp
                 if(locked){
                     Box(Modifier.fillMaxSize().pointerInput(Unit){detectTapGestures{controls=!controls}})
                     if(controls)Box(Modifier.align(Alignment.CenterEnd).safeDrawingPadding()){PadButton(Glyph.UNLOCK){locked=false;interaction++}}
@@ -319,12 +328,13 @@ fun ExoPlayer.heightLimit(height:Int){
                         if(inlineVideo){
                             Spacer(Modifier.weight(1f))
                         }else{
-                        PadButton(Glyph.BACK,click=back)
+                        PadButton(Glyph.BACK){setFull(false)}
                         Text(d.film.title,Modifier.weight(1f).padding(horizontal=8.dp),color=Color.White,maxLines=1,
-                            lineHeight=if(phone)19.sp else androidx.compose.ui.unit.TextUnit.Unspecified,fontSize=if(compact)16.sp else 16.sp,overflow=TextOverflow.Ellipsis)
+                            lineHeight=if(phone)19.sp else androidx.compose.ui.unit.TextUnit.Unspecified,fontSize=if(compact)14.sp else 16.sp,overflow=TextOverflow.Ellipsis)
                         
                         }
-                        PadButton(if(locked)Glyph.UNLOCK else Glyph.LOCK){locked=!locked;interaction++}
+                        if(short && !tools)TextButton(onClick={tools=true;interaction++}){Text("工具",color=Color.White)}
+                        PadButton(Glyph.LOCK){locked=true;interaction++}
                         Box{
                             PadButton(Glyph.MORE){menu=true}
                             DropdownMenu(menu,{menu=false}){
@@ -348,24 +358,23 @@ fun ExoPlayer.heightLimit(height:Int){
                     }
                     if(!buffering && notice.isEmpty() && drag==null){
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(phone)16.dp else if(compact || inlineVideo)24.dp else 32.dp)){
-                            PadButton(Glyph.REWIND,if(compact || inlineVideo)48 else 52,seconds=g.seconds){skip(false);interaction++}
-                            PadButton(if(play)Glyph.PAUSE else Glyph.PLAY,if(compact || inlineVideo)52 else 64,true){
+                            PadButton(Glyph.REWIND,48,seconds=g.seconds){skip(false);interaction++}
+                            PadButton(if(play)Glyph.PAUSE else Glyph.PLAY,if(compact || inlineVideo)52 else 58,true){
                                 if(player.playbackState==Player.STATE_ENDED){seek(0)}
                                 play=!play;player.playWhenReady=play;interaction++
                             }
-                            PadButton(Glyph.FORWARD,if(compact || inlineVideo)48 else 52,seconds=g.seconds){skip(true);interaction++}
+                            PadButton(Glyph.FORWARD,48,seconds=g.seconds){skip(true);interaction++}
                         }
                     }
                     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                         .background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black.copy(.78f))))
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom+WindowInsetsSides.Horizontal))
-                        .padding(horizontal=if(phone)4.dp else if(compact)12.dp else 28.dp).padding(bottom=if(phone)0.dp else 4.dp)){
+                        .padding(horizontal=if(compact)6.dp else 18.dp).padding(bottom=if(phone)0.dp else 4.dp)){
                         if(!short || !tools)Row(verticalAlignment=Alignment.CenterVertically){
-                            if(short)TextButton(onClick={tools=true;interaction++},contentPadding=PaddingValues(0.dp)){Text("工具",color=blue)}
                             Box(Modifier.weight(1f)){
                                 Timeline(drag?.toLong()?:pos,total,{if(drag==null)origin=pos;drag=it},{
                                     drag?.let{pos=it.toLong();seek(pos)};drag=null;interaction++
-                                },phone)
+                                },compact)
                             }
                             if(short)PadButton(if(full)Glyph.SHRINK else Glyph.EXPAND){setFull(!full);interaction++}
                         }
@@ -376,14 +385,14 @@ fun ExoPlayer.heightLimit(height:Int){
                                     horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
                                     Row(verticalAlignment=Alignment.CenterVertically){
                                         if(short)TextButton(onClick={tools=false;interaction++}){Text("进度",color=blue)}
+                                        TextButton(onClick={zoom=1f;crop=!crop;interaction++}){
+                                            Text(if(crop)"填满画面" else "适应画面",color=Color.White)
+                                        }
                                     }
                                     Row(verticalAlignment=Alignment.CenterVertically){
-                                        TextButton(onClick={zoom=1f;crop=!crop;interaction++}){
-                                            Text(if(crop)"填满" else "适应",color=Color.White)
-                                        }
                                         Box{
 
-                                            TextButton(onClick={qualityMenu=true;menu=false;interaction++}){Text(if(current==0)"清晰度 · 自动" else "${current}p",color=Color.White)}
+                                            TextButton(onClick={qualityMenu=true;menu=false;interaction++}){Text(if(current==0)"自动画质" else "${current}p",color=Color.White)}
                                             DropdownMenu(qualityMenu,{qualityMenu=false}){
                                                 (listOf(0)+heights).forEach{h->
                                                     DropdownMenuItem(text={Text((if(h==current)"✓ " else "")+if(h==0)"自动" else "${h}p")},onClick={
@@ -415,7 +424,7 @@ fun ExoPlayer.heightLimit(height:Int){
                     error.isNotBlank()->Column(Modifier.then(if(phone && full)Modifier.safeDrawingPadding() else Modifier).background(ink,smallShape).verticalScroll(rememberScrollState()).padding(16.dp)){
                         Text(error,color=Color.White)
                         Primary("重连并从 "+clock(pos)+" 继续"){save();refresh()}
-                        TextButton(onClick=back){Text("返回")}
+                        TextButton(onClick={if(full)setFull(false) else back()}){Text("返回")}
                     }
                     drag!=null->Row(verticalAlignment=Alignment.CenterVertically){
                         Preview(d,drag!!.toLong(),ready && !buffering && player.bufferedPosition-player.currentPosition>3000)
@@ -441,3 +450,11 @@ fun ExoPlayer.heightLimit(height:Int){
 
 
 
+
+internal fun playbackOrientation(locked:Boolean,manual:Boolean,original:Int)=when {
+    locked -> ActivityInfo.SCREEN_ORIENTATION_LOCKED
+    manual -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    else -> original
+}
+
+internal fun showFullscreen(manual:Boolean,landscape:Boolean,dismissed:Boolean)=manual || (landscape && !dismissed)
