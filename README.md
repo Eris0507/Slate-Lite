@@ -1,36 +1,75 @@
-# 澄映 Lite 1.0
+<p align="center"><img src="docs/mark.svg" width="68" alt="澄映 Lite 播放图标"></p>
 
-一款面向 Android 8.0 及以上系统的非官方 Jable 客户端。仅限达到当地法定年龄且年满 18 岁、有权访问相应内容的用户。请遵守所在地法律及来源站点条款。项目不托管影片，不提供访问凭据。
-
-[下载 Android 安装包](https://github.com/Eris0507/Slate-Lite/releases/latest) · 支持手机和平板
-
-## 界面预览
-
-竖屏使用底部导航，横屏使用左侧栏。以下示意图根据截图重绘，已隐藏封面、片名和设备状态信息。
+<h1 align="center">澄映 Lite</h1>
 
 <p align="center">
-  <img src="docs/portrait.png" width="29%" alt="竖屏热门榜单与底部导航">
-  <img src="docs/landscape.png" width="66%" alt="横屏三列榜单与左侧导航">
+  非官方 Jable 安卓客户端，适配手机与平板。<br>
+  按标签找影片，收藏喜欢的作品和演员，从上次停下的地方继续看。
 </p>
 
-## 使用
+<p align="center">
+  <strong><a href="https://github.com/Eris0507/Slate-Lite/releases/download/v1.0/Slate-Lite-1.0.apk">下载 Android 版 · 1.0</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/Eris0507/Slate-Lite/releases/latest">最新版本与校验值</a>
+  &nbsp; · &nbsp; <a href="LICENSE">MIT 许可</a>
+</p>
 
-首次启动需要输入完整的来源站点首页地址，包含 HTTPS 协议和结尾斜杠，并确认年龄与使用条件。输入在本机精确匹配，不会向输入的地址发起请求。首次校验旨在防止误入，无法验证实际年龄。清除本地数据后需要重新输入。
+<p align="center">Android 8.0 及以上 · 仅限年满 18 岁、达到当地法定年龄且有权访问的用户</p>
 
-支持热门、标签、搜索、收藏、七天播放历史、断点续播和手势控制。第三方站点变更可能导致功能失效。
+<p align="center">
+  <img src="docs/portrait.png" width="29%" alt="竖屏热门榜单，底部可切换历史、收藏、标签、搜索与设置">
+  <img src="docs/landscape.png" width="66%" alt="横屏三列影片卡片，左侧为导航栏，顶部可切换榜单时间范围">
+</p>
 
-## 隐私
+<p align="center"><sub>竖屏用底栏，横屏用侧栏。示意图根据截图重绘，已遮盖封面和片名。</sub></p>
 
-搜索、浏览和播放会连接来源站点及媒体服务，服务商能获取网络地址和相关请求。搜索记录、收藏、播放进度与偏好存于本机，可在设置中清除。请勿在公开问题中粘贴含签名参数的媒体地址、个人资料或浏览记录。
+## 第一次打开
 
-## 构建
+1. 下载并安装 `Slate-Lite-1.0.apk`。如果从发布页下载，请在 **Assets** 中选择 APK。
+2. 输入来源站点的完整首页地址，包含开头的 `https://` 和末尾的 `/`。
+3. 阅读隐私说明，确认符合年龄和访问条件后进入。
 
-使用 JDK 17、Android SDK 37 和随附的 Gradle Wrapper。Windows 下运行下面的命令，其他平台使用 ./gradlew。
+地址仅在本机匹配，校验时不会请求输入的网址。清除本地数据后需重新输入。此步骤用于防止误入，无法核实年龄。
 
-    gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
+## 浏览与播放
 
-应用 ID 为 dev.slate.lite。设备测试另行运行 connectedDebugAndroidTest，请使用专用测试设备。
+| 想做什么 | 怎么操作 |
+| --- | --- |
+| 换个榜单 | 在热门页切换今日、本周、本月或所有时间 |
+| 缩小搜索范围 | 用多个标签和时长筛选已加载的结果，再按观看量或收藏量排序 |
+| 继续观看 | 从最近 7 天的播放历史中打开影片。想长期保留入口，可以收藏影片或演员 |
+| 快速定位 | 横滑预览目标时间，松手跳转。双击画面左侧快退，右侧快进 |
+| 临时调速 | 长按画面，上下滑动调速，松手恢复原速 |
 
-## 许可
+## 数据与隐私
 
-项目原创代码使用 MIT 许可。Inter 字体遵循 SIL OFL 1.1，见 Inter-OFL.txt。Gradle Wrapper 见 Gradle-LICENSE.txt 与 Gradle-NOTICE.txt。第三方依赖和站点内容的权利归各自权利人。
+搜索记录、收藏、播放进度和偏好保存在本机，可在 **设置 → 网络与隐私 → 隐私与数据** 中清除。
+
+浏览、搜索和播放会连接来源站点及媒体服务，服务商可获取 IP 地址和相关请求。请勿在公开反馈中附上个人资料、浏览记录或带签名参数的媒体链接。
+
+本项目不托管影片，也不提供访问凭据。请遵守当地法律及来源站点条款。第三方站点变更可能导致部分功能失效。
+
+<details>
+<summary><strong>从源码构建与测试</strong></summary>
+
+使用 JDK 17、Android SDK 37 和仓库自带的 Gradle Wrapper。应用 ID 为 `dev.slate.lite`。
+
+Windows：
+
+```powershell
+.\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
+```
+
+macOS / Linux：
+
+```sh
+chmod +x gradlew
+./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest
+```
+
+`assembleDebugAndroidTest` 只编译测试包。连接专用测试设备后，用同一 Gradle Wrapper 运行 `connectedDebugAndroidTest`。
+
+</details>
+
+## 开源许可
+
+原创代码采用 [MIT 许可](LICENSE)。Inter 字体遵循 [SIL OFL 1.1](Inter-OFL.txt)。Gradle Wrapper 的[许可证](Gradle-LICENSE.txt)和[声明](Gradle-NOTICE.txt)随仓库提供。第三方依赖与站点内容的权利归各自权利人。
