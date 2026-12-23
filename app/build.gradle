@@ -1,0 +1,62 @@
+plugins {
+ id 'com.android.application' version '9.2.1'
+ id 'org.jetbrains.kotlin.plugin.compose' version '2.2.10'
+}
+android {
+ namespace 'dev.slate'
+ compileSdk 37
+ packaging { jniLibs { useLegacyPackaging=true } }
+ defaultConfig {
+  applicationId 'dev.slate.lite'
+  minSdk 26
+  targetSdk 37
+  versionCode 1
+  versionName '1.0'
+  testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+  buildConfigField 'String','ENDPOINT','"' + providers.gradleProperty('catalog').getOrElse('') + '"'
+ }
+ buildFeatures { compose true; buildConfig true }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+
+ implementation 'org.jsoup:jsoup:1.18.3'
+ implementation platform('androidx.compose:compose-bom:2025.06.01')
+ implementation 'androidx.compose.material3:material3'
+ implementation 'androidx.compose.material3.adaptive:adaptive:1.1.0'
+ implementation 'androidx.activity:activity-compose:1.10.1'
+ implementation 'androidx.navigation:navigation-compose:2.9.0'
+ implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.9.1'
+ implementation 'androidx.datastore:datastore-preferences:1.1.7'
+ implementation 'io.coil-kt:coil-compose:2.7.0'
+ implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+ ['exoplayer','exoplayer-hls','exoplayer-dash','datasource-okhttp'].each { implementation "androidx.media3:media3-$it:1.7.1" }
+ testImplementation 'junit:junit:4.13.2'
+ testImplementation 'org.json:json:20240303'
+ androidTestImplementation platform('androidx.compose:compose-bom:2025.06.01')
+ androidTestImplementation 'androidx.compose.ui:ui-test-junit4'
+ androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+ debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

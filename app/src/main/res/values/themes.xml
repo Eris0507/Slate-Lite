@@ -1,0 +1,9 @@
+<resources>
+    <style name="SlateNight" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0B1120</item>
+        <item name="android:colorAccent">#93C5FD</item>
+        <item name="android:statusBarColor">#0B1120</item>
+        <item name="android:navigationBarColor">#0B1120</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
