@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/Eris0507/Slate-Lite/releases/download/v1.0/Slate-Lite-1.0.apk">下载 Android 版 · 1.0</a></strong>
-  &nbsp; · &nbsp; <a href="https://github.com/Eris0507/Slate-Lite/releases/latest">最新版本与校验值</a>
+  <strong><a href="https://github.com/Eris0507/Slate-Lite/releases/latest">下载 Android 版 · 1.0</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/Eris0507/Slate-Lite/releases">全部版本与校验值</a>
   &nbsp; · &nbsp; <a href="LICENSE">MIT 许可</a>
 </p>
 
@@ -20,17 +20,18 @@
   <img src="docs/landscape.png" width="66%" alt="横屏三列影片卡片，左侧为导航栏，顶部可切换榜单时间范围">
 </p>
 
-<p align="center"><sub>竖屏用底栏，横屏用侧栏。示意图根据截图重绘，已遮盖封面和片名。</sub></p>
+<p align="center"><sub>上图为平板布局。手机竖屏使用双列卡片。示意图根据截图重绘，已遮盖封面和片名。</sub></p>
 
 ## 第一次打开
 
-1. 下载并安装 `Slate-Lite-1.0.apk`。如果从发布页下载，请在 **Assets** 中选择 APK。
-2. 输入来源站点的完整首页地址，包含开头的 `https://` 和末尾的 `/`。
-3. 阅读隐私说明，确认符合年龄和访问条件后进入。
+以下说明适用于 **1.0（构建 3）**。早期 1.0（构建 1）仍需输入网址。升级时请核对发布页中的构建号。
 
-地址仅在本机匹配，校验时不会请求输入的网址。清除本地数据后需重新输入。此步骤用于防止误入，无法核实年龄。
+1. 下载并安装 `Slate-Lite-1.0.apk`。如果从发布页下载，请在 **Assets** 中选择 APK。
+2. 阅读隐私说明，确认符合年龄和访问条件后进入，无需输入网址。
 
 ## 浏览与播放
+
+手机竖屏下，热门、标签、搜索、演员作品、历史、收藏和详情推荐采用紧凑双列。窗口过窄时自动调整。
 
 | 想做什么 | 怎么操作 |
 | --- | --- |

@@ -118,7 +118,7 @@ val muted=Color(0xffb1bfd2)
 val smallShape=RoundedCornerShape(8.dp)
 val privacy="""仅限已满 18 岁、达到所在地法定年龄且获授权的用户。请确认所在地允许访问成人内容，且你获准通过本应用读取页面及在线播放。本应用与 Jable 无官方隶属关系。
 
-搜索词、筛选与所选 ID 会发送给 Jable 网站。播放时可能连接Jable、mushroomtrack.com、cdnlab.live、alonestreaming.com 和你授权的媒体节点。请求封面和视频时服务方可获得 IP 等连接信息。偏好、收藏和播放位置仅存本机，历史自最后观看起保留 7 天，收藏保留至主动删除。打开列表时会向来源请求封面。可在设置清除本地数据。不下载视频。最近 20 个搜索词保存在本机。首次网址校验在本机完成，仅记录是否通过。"""
+搜索词、筛选与所选 ID 会发送给 Jable 网站。播放时可能连接Jable、mushroomtrack.com、cdnlab.live、alonestreaming.com 和你授权的媒体节点。请求封面和视频时服务方可获得 IP 等连接信息。偏好、收藏和播放位置仅存本机，历史自最后观看起保留 7 天，收藏保留至主动删除。打开列表时会向来源请求封面。可在设置清除本地数据。不下载视频。最近 20 个搜索词保存在本机。"""
 @Composable fun Slate(m:Model){
     val inter=remember { FontFamily(Font(R.font.inter)) }
     fun style(size:Int,w:FontWeight)=TextStyle(color=Color.Unspecified,fontFamily=inter,fontWeight=w,fontSize=size.sp,lineHeight=(size*1.65).sp)
@@ -133,8 +133,6 @@ val privacy="""仅限已满 18 岁、达到所在地法定年龄且获授权的�
             titleLarge=style(20,FontWeight.SemiBold),headlineMedium=style(30,FontWeight.Bold),headlineLarge=style(36,FontWeight.Bold))){
         val a=androidx.activity.compose.LocalActivity.current as MainActivity
         var accepted by rememberSaveable { mutableStateOf(false) }
-        var unlocked by remember { mutableStateOf(m.controls.unlocked) }
-        var address by rememberSaveable { mutableStateOf("") }
         val prefs by m.settings.prefs.collectAsStateWithLifecycle(null)
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background){
             if(!accepted) Box(contentAlignment=Alignment.Center,modifier=Modifier.safeDrawingPadding()){
@@ -142,15 +140,7 @@ val privacy="""仅限已满 18 岁、达到所在地法定年龄且获授权的�
                     Text("澄映 Lite    /    18+",style=MaterialTheme.typography.headlineLarge)
                     Text("年龄确认与隐私政策",style=MaterialTheme.typography.titleLarge)
                     Text(privacy)
-                    if(!unlocked)OutlinedTextField(address,{address=it.take(256)},singleLine=true,
-                        label={Text("首次使用请输入完整站点网址")},modifier=Modifier.fillMaxWidth(),
-                        supportingText={Text("包含 https:// 和末尾的 /")})
-                    Button(enabled=unlocked || validAddress(address),onClick={
-                        m.controls.unlock()
-                        unlocked=true
-                        address=""
-                        accepted=true
-                    }){Text("已满 18 岁并确认符合条件")}
+                    Button(onClick={accepted=true}){Text("已满 18 岁并确认符合条件")}
                     TextButton(onClick={a.finish()}){Text("退出")}
                 }
             } else prefs?.let { p->
@@ -162,7 +152,7 @@ val privacy="""仅限已满 18 岁、达到所在地法定年龄且获授权的�
                     nav.navigate("collection/${link.type}/${android.net.Uri.encode(link.key)}?name=${android.net.Uri.encode(link.label)}")
                 }
                 NavHost(nav,startDestination="browse"){
-                    composable("browse",popEnterTransition={if(initialState.destination.route=="play/{id}/{pos}" || initialState.destination.route=="detail/{id}") androidx.compose.animation.EnterTransition.None else null}){ Browse(m,p,open,follow,{id,at->nav.navigate("play/$id/$at")}){unlocked=false;address="";accepted=false} }
+                    composable("browse",popEnterTransition={if(initialState.destination.route=="play/{id}/{pos}" || initialState.destination.route=="detail/{id}") androidx.compose.animation.EnterTransition.None else null}){ Browse(m,p,open,follow,{id,at->nav.navigate("play/$id/$at")}){accepted=false} }
                     composable("detail/{id}",popExitTransition={androidx.compose.animation.ExitTransition.None},popEnterTransition={if(initialState.destination.route=="play/{id}/{pos}" || initialState.destination.route=="detail/{id}") androidx.compose.animation.EnterTransition.None else null}){ entry->
                         val id=entry.arguments!!.getString("id")!!
                         Show(m,id,p,open,{nav.popBackStack()},follow)
@@ -245,7 +235,7 @@ val sections=listOf("热门","历史","收藏","标签","搜索","设置")
             if(!portrait && !wide) Strip { sections.forEachIndexed { i,s->
                 FilterChip(selected==i,{selected=i},modifier=if(phone)Modifier.heightIn(min=48.dp) else Modifier,label={Text(s)},shape=RoundedCornerShape(50))
             } }
-            if(selected!=0 && selected!=3 && !(phone && selected==4 && WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current)>0)) Text(sections[selected],Modifier.padding(vertical=8.dp),style=MaterialTheme.typography.headlineMedium)
+            if(selected!=0 && selected!=3 && !(phone && selected==4)) Text(sections[selected],Modifier.padding(vertical=8.dp),style=MaterialTheme.typography.headlineMedium)
             holder.SaveableStateProvider(selected){
                 when(selected){
 
@@ -260,14 +250,15 @@ val sections=listOf("热门","历史","收藏","标签","搜索","设置")
         }
     }
 }
-@Composable fun Cover(m:Model,f:Film,fill:Boolean=false){
+@Composable fun Cover(m:Model,f:Film,fill:Boolean=false,dense:Boolean=false){
     Box((if(fill)Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16/9f)).background(Color(0xff25344c)),contentAlignment=Alignment.Center){
         Text("封面",color=muted)
         if(f.cover.isNotEmpty()) AsyncImage(f.cover,null,m.images,Modifier.fillMaxSize(),contentScale=ContentScale.Crop)
-        if(f.duration>0) Text(clock(f.duration),Modifier.align(Alignment.BottomEnd).padding(8.dp).background(ink,smallShape).padding(4.dp),color=Color.White)
+        if(f.duration>0) Text(clock(f.duration),Modifier.align(Alignment.BottomEnd).padding(if(dense)4.dp else 8.dp).background(ink,if(dense)RoundedCornerShape(5.dp) else smallShape).padding(horizontal=4.dp,vertical=if(dense)1.dp else 4.dp),color=Color.White,fontSize=if(dense)11.sp else TextUnit.Unspecified,lineHeight=if(dense)15.sp else TextUnit.Unspecified)
     }
 }
-@Composable fun Tile(m:Model,f:Film,open:(Film)->Unit){
+@Composable fun Tile(m:Model,f:Film,open:(Film)->Unit)=FeedTile(m,f,false,open)
+@Composable internal fun FeedTile(m:Model,f:Film,dense:Boolean,open:(Film)->Unit){
     val source=remember { MutableInteractionSource() }
     val press by source.collectIsPressedAsState()
     val hover by source.collectIsHoveredAsState()
@@ -276,10 +267,10 @@ val sections=listOf("热门","历史","收藏","标签","搜索","设置")
     Card(onClick={open(f)},interactionSource=source,modifier=Modifier.scale(scale).offset { IntOffset(0,if(hover)(-2).dp.roundToPx() else 0) },
         border=BorderStroke(if(focus)2.dp else 1.dp,if(focus)focusBlue else border),
         colors=CardDefaults.cardColors(containerColor=panel),elevation=CardDefaults.cardElevation(1.dp)){
-        Cover(m,f)
-        Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-            Text(f.title,minLines=2,maxLines=2,lineHeight=22.sp,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
-            FilmStats(f)
+        Cover(m,f,dense=dense)
+        Column(Modifier.fillMaxWidth().padding(if(dense)7.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(if(dense)3.dp else 6.dp)){
+            Text(f.title,minLines=2,maxLines=2,fontSize=if(dense)13.sp else TextUnit.Unspecified,lineHeight=if(dense)17.sp else 22.sp,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.SemiBold)
+            FilmStats(f,dense)
         }
     }
 }
@@ -370,12 +361,13 @@ val sections=listOf("热门","历史","收藏","标签","搜索","设置")
         BoxWithConstraints(Modifier.fillMaxSize()){
         val phoneGrid=phonePortrait()
         val actorPortrait=linked?.section=="models" && portraitWindow()
-        val gap=if(phoneGrid || actorPortrait)12.dp else 16.dp
-        LazyVerticalGrid(if(actorPortrait && maxWidth>=400.dp && maxWidth<720.dp) GridCells.Fixed(if(androidx.compose.ui.platform.LocalDensity.current.fontScale>1.4f)1 else 2) else if(maxWidth>=640.dp) GridCells.Fixed(3) else if(phoneGrid && androidx.compose.ui.platform.LocalDensity.current.fontScale>1.25f) GridCells.Fixed(1) else GridCells.Adaptive(192.dp),Modifier.fillMaxSize(),state=grid,
-            horizontalArrangement=Arrangement.spacedBy(gap),verticalArrangement=Arrangement.spacedBy(gap),contentPadding=PaddingValues(top=if(index==0)12.dp else 16.dp,bottom=16.dp)){
+        val dense=compactGrid(phoneGrid,maxWidth.value)
+        val gap=if(dense)8.dp else if(phoneGrid || actorPortrait)12.dp else 16.dp
+        LazyVerticalGrid(if(dense) GridCells.Fixed(2) else if(actorPortrait && maxWidth>=400.dp && maxWidth<720.dp) GridCells.Fixed(if(androidx.compose.ui.platform.LocalDensity.current.fontScale>1.4f)1 else 2) else if(maxWidth>=640.dp) GridCells.Fixed(3) else if(phoneGrid && androidx.compose.ui.platform.LocalDensity.current.fontScale>1.25f) GridCells.Fixed(1) else GridCells.Adaptive(192.dp),Modifier.fillMaxSize(),state=grid,
+            horizontalArrangement=Arrangement.spacedBy(gap),verticalArrangement=Arrangement.spacedBy(gap),contentPadding=PaddingValues(top=if(dense)6.dp else if(index==0)12.dp else 16.dp,bottom=16.dp)){
             if(error.isNotEmpty() && cursor.isEmpty()) item(span={GridItemSpan(maxLineSpan)}){Problem(error){m.reconnect();retry++}}
             if(page.notice.isNotEmpty()) item(span={GridItemSpan(maxLineSpan)}){ Text(page.notice,color=muted) }
-            items(shown,key={it.id}){Tile(m,it,open)}
+            items(shown,key={it.id}){FeedTile(m,it,dense,open)}
             if(busy && page.items.isEmpty()) items(6){Box(Modifier.fillMaxWidth().aspectRatio(1.4f).background(border,RoundedCornerShape(12.dp)))}
             item(span={GridItemSpan(maxLineSpan)}){
                 when{
@@ -457,14 +449,19 @@ val speeds=listOf("0.5","0.75","1.25","1.5","1.75","2.0")
         val image=info?.avatar.orEmpty().ifBlank{original}
         LaunchedEffect(key,info){if(info!=null)m.library.refreshActor(info)}
         val portrait:@Composable ()->Unit={
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(border),
+            Box(Modifier.size(if(phonePortrait())34.dp else 44.dp).clip(RoundedCornerShape(50)).background(border),
                 contentAlignment=Alignment.Center){
                 Portrait(m,image,original)
             }
         }
         val profile:@Composable ()->Unit={
             Surface(shape=RoundedCornerShape(24.dp),color=panel,border=BorderStroke(1.dp,border)){
-                if(compactHeader)Column(Modifier.fillMaxWidth().padding(8.dp)){
+                if(phonePortrait() && androidx.compose.ui.platform.LocalDensity.current.fontScale<=1.3f)Row(Modifier.fillMaxWidth().padding(4.dp),verticalAlignment=Alignment.CenterVertically){
+                    TextButton(onClick=back,contentPadding=PaddingValues(4.dp)){Text("‹ 返回",fontSize=14.sp)}
+                    portrait()
+                    Text(name,Modifier.weight(1f).padding(horizontal=5.dp),fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    Favorite(m,Film(key,name,image),Shelf.ACTOR)
+                }else if(compactHeader)Column(Modifier.fillMaxWidth().padding(8.dp)){
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
                         TextButton(onClick=back){Text("‹ 返回")}
                         Favorite(m,Film(key,name,image),Shelf.ACTOR)
@@ -489,6 +486,9 @@ val speeds=listOf("0.5","0.75","1.25","1.5","1.75","2.0")
             }
         }
     }
+
+
+
 
 
 

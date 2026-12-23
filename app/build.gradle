@@ -10,7 +10,7 @@ android {
   applicationId 'dev.slate.lite'
   minSdk 26
   targetSdk 37
-  versionCode 1
+  versionCode 3
   versionName '1.0'
   testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
   buildConfigField 'String','ENDPOINT','"' + providers.gradleProperty('catalog').getOrElse('') + '"'
@@ -38,6 +38,9 @@ dependencies {
  androidTestImplementation 'androidx.test.ext:junit:1.2.1'
  debugImplementation 'androidx.compose.ui:ui-test-manifest'
 }
+
+
+
 
 
 

@@ -47,11 +47,15 @@ import androidx.compose.ui.unit.*
     }
 }
 @Composable fun FilmGrid(m:Model,d:Detail,open:(Film)->Unit,top:@Composable ()->Unit){
-    LazyVerticalGrid(GridCells.Adaptive(220.dp),Modifier.fillMaxSize(),
-        verticalArrangement=Arrangement.spacedBy(16.dp),horizontalArrangement=Arrangement.spacedBy(16.dp)){
+    BoxWithConstraints(Modifier.fillMaxSize()){
+    val dense=compactGrid(phonePortrait(),maxWidth.value)
+    val gap=if(dense)8.dp else 16.dp
+    LazyVerticalGrid(if(dense)GridCells.Fixed(2) else GridCells.Adaptive(220.dp),Modifier.fillMaxSize(),
+        verticalArrangement=Arrangement.spacedBy(gap),horizontalArrangement=Arrangement.spacedBy(gap)){
         item(span={GridItemSpan(maxLineSpan)}){top()}
         if(d.related.isNotEmpty())item(span={GridItemSpan(maxLineSpan)}){RelatedTitle(d.related.size)}
-        items(d.related){Tile(m,it,open)}
+        items(d.related){FeedTile(m,it,dense,open)}
+    }
     }
 }
 @Composable fun Show(m:Model,id:String,p:Prefs,open:(Film)->Unit,back:()->Unit,follow:(FilmLink)->Unit){
@@ -177,4 +181,5 @@ import androidx.compose.ui.unit.*
             }
         }
 }
+
 

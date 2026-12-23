@@ -41,3 +41,7 @@ internal fun narrowPortrait(width:Int,portrait:Boolean)=portrait && width in 1..
 @Composable internal fun portraitWindow()=
     LocalConfiguration.current.orientation==Configuration.ORIENTATION_PORTRAIT
 
+
+internal fun compactGrid(phone:Boolean,availableDp:Float)=
+    phone && availableDp>=264f
+

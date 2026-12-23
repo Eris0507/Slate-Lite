@@ -47,9 +47,9 @@ import androidx.compose.ui.unit.dp
     }
     Surface(Modifier.fillMaxWidth().padding(top=6.dp),shape=RoundedCornerShape(20.dp),
         color=panel,border=BorderStroke(1.dp,border)){
-        Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+        Column(Modifier.padding(if(phonePortrait())5.dp else 8.dp),verticalArrangement=Arrangement.spacedBy(if(phonePortrait())2.dp else 6.dp)){
             BoxWithConstraints(Modifier.fillMaxWidth()){
-                val searchWidth=if(phonePortrait())maxWidth*.60f else (maxWidth*.23f).coerceIn(136.dp,192.dp)
+                val searchWidth=if(phonePortrait())(maxWidth*.49f).coerceAtLeast(132.dp) else (maxWidth*.23f).coerceIn(136.dp,192.dp)
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
                     horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     OutlinedTextField(query,{query=it},Modifier.width(searchWidth),singleLine=true,
@@ -86,3 +86,4 @@ import androidx.compose.ui.unit.dp
         }
     }
 }
+

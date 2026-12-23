@@ -12,7 +12,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.*
 import coil.compose.AsyncImage
 
 @Composable fun Favorite(m:Model,f:Film,kind:Shelf=Shelf.VIDEO){
@@ -52,9 +52,11 @@ import coil.compose.AsyncImage
         }
         else->key(kind){
             BoxWithConstraints(Modifier.fillMaxSize()){
-                LazyVerticalGrid(if(maxWidth>=640.dp)GridCells.Fixed(3) else if(phone && (history || androidx.compose.ui.platform.LocalDensity.current.fontScale>1.25f))GridCells.Fixed(1) else GridCells.Adaptive(180.dp),
-                    horizontalArrangement=Arrangement.spacedBy(if(phone)12.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(if(phone)12.dp else 16.dp),
-                    contentPadding=PaddingValues(vertical=12.dp)){
+                val dense=compactGrid(phone,maxWidth.value)
+                val gap=if(dense)8.dp else if(phone)12.dp else 16.dp
+                LazyVerticalGrid(if(dense)GridCells.Fixed(2) else if(maxWidth>=640.dp)GridCells.Fixed(3) else if(phone && (history || androidx.compose.ui.platform.LocalDensity.current.fontScale>1.25f))GridCells.Fixed(1) else GridCells.Adaptive(180.dp),
+                    horizontalArrangement=Arrangement.spacedBy(gap),verticalArrangement=Arrangement.spacedBy(gap),
+                    contentPadding=PaddingValues(vertical=if(dense)6.dp else 12.dp)){
                     items(entries,key={it.film.id}){entry->
                         val f=entry.film
                         Surface(shape=RoundedCornerShape(14.dp),color=panel,border=BorderStroke(1.dp,border)){
@@ -67,14 +69,22 @@ import coil.compose.AsyncImage
                                     }
                                 },horizontalAlignment=Alignment.CenterHorizontally){
                                     if(kind==Shelf.ACTOR){
-                                        Box(Modifier.padding(top=16.dp).size(86.dp).clip(RoundedCornerShape(50)).background(border),contentAlignment=Alignment.Center){
+                                        Box(Modifier.padding(top=if(dense)10.dp else 16.dp).size(if(dense)60.dp else 86.dp).clip(RoundedCornerShape(50)).background(border),contentAlignment=Alignment.Center){
                                             Portrait(m,f.cover)
                                         }
-                                    }else Cover(m,f)
+                                    }else Cover(m,f,dense=dense)
                                     if(history && f.duration>0)LinearProgressIndicator(progress={ (entry.position.toFloat()/f.duration).coerceIn(0f,1f) },modifier=Modifier.fillMaxWidth(),color=focusBlue)
-                                    Text(f.title,Modifier.padding(12.dp),maxLines=2,overflow=TextOverflow.Ellipsis)
+                                    Text(f.title,Modifier.padding(if(dense)7.dp else 12.dp),fontSize=if(dense)13.sp else TextUnit.Unspecified,lineHeight=if(dense)17.sp else TextUnit.Unspecified,minLines=if(dense && !actors)2 else 1,maxLines=2,overflow=TextOverflow.Ellipsis)
                                 }
-                                Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
+                                if(dense)Row(Modifier.fillMaxWidth().padding(start=7.dp,end=3.dp),verticalAlignment=Alignment.CenterVertically){
+                                    if(history){
+                                        val done=finished(entry.position,f.duration)
+                                        Text(if(done)"已看完" else clock(entry.position),Modifier.weight(1f).semantics{contentDescription=if(done)"已看完" else "看到 "+clock(entry.position)},color=blue,fontSize=12.sp,lineHeight=16.sp)
+                                    }else Spacer(Modifier.weight(1f))
+                                    TextButton(onClick={m.library.remove(kind,f.id)},contentPadding=PaddingValues(horizontal=4.dp),modifier=Modifier.sizeIn(minWidth=48.dp,minHeight=48.dp)){
+                                        Text(if(history)"删除" else "取消收藏",fontSize=12.sp,lineHeight=16.sp,color=muted)
+                                    }
+                                }else Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
                                     if(history)Text(if(finished(entry.position,f.duration))"已看完" else "看到 "+clock(entry.position),Modifier.weight(1f),color=blue)
                                     else Spacer(Modifier.weight(1f))
                                     TextButton(onClick={m.library.remove(kind,f.id)}){Text(if(history)"删除" else "取消收藏")}
@@ -87,3 +97,4 @@ import coil.compose.AsyncImage
         }
     }
 }
+

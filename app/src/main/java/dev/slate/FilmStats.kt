@@ -13,13 +13,13 @@ import androidx.compose.ui.unit.*
 internal fun readableCount(n:Long?)=n?.toString()?.reversed()?.chunked(3)?.joinToString(" ")?.reversed()?:"—"
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun FilmStats(f:Film){
-    FlowRow(horizontalArrangement=Arrangement.spacedBy(10.dp)){
+@Composable fun FilmStats(f:Film,dense:Boolean=false){
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(if(dense)6.dp else 10.dp)){
         listOf(f.views,f.hearts).forEachIndexed { index,count->
             val label=if(index==0)"观看量" else "心形计数"
             Row(Modifier.clearAndSetSemantics { contentDescription=label+" "+(count?.toString()?:"暂无数据") },
-                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)){
-                Canvas(Modifier.size(15.dp)){
+                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(dense)2.dp else 4.dp)){
+                Canvas(Modifier.size(if(dense)12.dp else 15.dp)){
                     val w=size.width
                     val line=Stroke(width=w*.095f)
                     val path=Path()
@@ -36,8 +36,18 @@ internal fun readableCount(n:Long?)=n?.toString()?.reversed()?.chunked(3)?.joinT
                     path.close()
                     drawPath(path,muted,style=line)
                 }
-                Text(readableCount(count),color=muted,fontSize=13.sp,lineHeight=20.sp)
+                Text(if(dense)compactCount(count) else readableCount(count),color=muted,fontSize=if(dense)11.sp else 13.sp,lineHeight=if(dense)15.sp else 20.sp)
             }
         }
     }
+}
+
+internal fun compactCount(n:Long?):String {
+    if(n==null)return "—"
+    if(n<10000)return n.toString()
+    val unit=if(n>=100000000L)100000000L else 10000L
+    val whole=n/unit
+    val tenth=n%unit/(unit/10)
+    return whole.toString()+(if(tenth==0L || whole>=100)"" else ".$tenth")+
+        if(unit==10000L)"万" else "亿"
 }
